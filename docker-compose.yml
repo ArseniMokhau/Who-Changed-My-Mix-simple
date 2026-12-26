@@ -1,0 +1,136 @@
+# The whole project in one command:
+#
+#   docker compose up -d --build
+#
+# Dashboard http://localhost:3001 · API http://localhost:3000 · chain http://localhost:8545
+
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: whocangedmymix
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "admin", "-d", "whocangedmymix"]
+      interval: 3s
+      retries: 20
+
+  # The queue between the API and the AI worker.
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  # Files of the versions, their standard copies and their metadata (S3-compatible).
+  storage:
+    image: chrislusf/seaweedfs:4.59
+    command: ["server", "-dir=/data", "-s3", "-ip.bind=0.0.0.0", "-volume.max=0", "-master.telemetry=false"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY:-wcmm}
+      AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_KEY:-wcmm-local-secret}
+    ports:
+      - "8333:8333"
+    volumes:
+      - storage:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"]
+      interval: 3s
+      retries: 20
+
+  # Local test blockchain. It lives in memory: restarting it forgets everything.
+  blockchain:
+    build: BLOCKCHAIN
+    image: wcmm-simple-blockchain
+    environment:
+      BLOCK_TIME: ${BLOCK_TIME:-12}
+    ports:
+      - "8545:8545"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8545',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',method:'eth_chainId',params:[],id:1})}).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 3s
+      retries: 20
+
+  # Runs once: puts the contract on the chain and writes its address to BLOCKCHAIN/deployments/localhost.json.
+  blockchain-deploy:
+    build: BLOCKCHAIN
+    image: wcmm-simple-blockchain
+    command: ["npm", "run", "deploy:localhost"]
+    environment:
+      RPC_URL: http://blockchain:8545
+    volumes:
+      - ./BLOCKCHAIN/deployments:/app/deployments
+    depends_on:
+      blockchain:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: API/main-api
+    environment:
+      DB_HOST: postgres
+      REDIS_HOST: redis
+      BLOCKCHAIN_RPC_URL: http://blockchain:8545
+      BLOCKCHAIN_DEPLOYMENT_FILE: /deployments/localhost.json
+      STORAGE_ENDPOINT: http://storage:8333
+      # Ollama runs on this computer, not in a container, so that it can use the graphics card.
+      # Without it, comparisons get fixed sentences instead.
+      LLM_URL: ${LLM_URL:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "3000:3000"
+    volumes:
+      - uploads:/app/storage
+      - ./BLOCKCHAIN/deployments:/deployments:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+      blockchain-deploy:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  ai-worker:
+    build: AI/ai-worker
+    # Passes the stop signal on to Python, so that the container stops at once.
+    init: true
+    environment:
+      REDIS_HOST: redis
+      API_URL: http://api:3000
+    volumes:
+      # The worker reads files by the path the API stored, so both mount them at /app/storage.
+      - uploads:/app/storage:ro
+      # The trained weights are not in Git. Without them every check ends as "failed" with the reason.
+      - ./AI/ai-worker/weights:/app/weights:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_started
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: FRONTEND/frontend
+      args:
+        # The browser calls the API, so this is the address on this computer, not the service name.
+        NEXT_PUBLIC_API_URL: http://localhost:3000
+    ports:
+      - "3001:3001"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  uploads:
+  storage:
