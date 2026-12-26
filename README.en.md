@@ -112,9 +112,3 @@ Run the frontend tests from PowerShell or cmd. In Git Bash they can fail because
 ## Data
 
 The model was trained on [MUSDB18](https://sigsep.github.io/datasets/musdb.html) (Z. Rafii, A. Liutkus, F.-R. Stöter, S. I. Mimilakis, R. Bittner, 2017, [doi:10.5281/zenodo.1117372](https://doi.org/10.5281/zenodo.1117372)), for educational use only. There are no songs in this repository. The trained weights are in [AI/ai-worker/weights](AI/ai-worker/weights/README.md) and are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), for educational, non-commercial use only.
-
-## Team
-
-Arseni Mokhau · Kateryna Dryzhakova · (add remaining team members here)
-
-Gdańsk University of Technology, 2026

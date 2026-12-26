@@ -112,9 +112,3 @@ Testy frontendu uruchamiaj z PowerShella lub cmd. W Git Bash mogą się nie uda�
 ## Dane
 
 Model trenowano na zbiorze [MUSDB18](https://sigsep.github.io/datasets/musdb.html) (Z. Rafii, A. Liutkus, F.-R. Stöter, S. I. Mimilakis, R. Bittner, 2017, [doi:10.5281/zenodo.1117372](https://doi.org/10.5281/zenodo.1117372)), wyłącznie w celach edukacyjnych. W repozytorium nie ma utworów. Wytrenowane wagi są w [AI/ai-worker/weights](AI/ai-worker/weights/README.md) i udostępniamy je na licencji [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), wyłącznie do użytku edukacyjnego i niekomercyjnego.
-
-## Zespół
-
-Arseni Mokhau · Kateryna Dryzhakova · (dopisz pozostałych członków zespołu)
-
-Politechnika Gdańska, 2026
