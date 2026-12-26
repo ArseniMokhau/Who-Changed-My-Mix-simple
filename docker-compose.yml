@@ -110,7 +110,7 @@ services:
     volumes:
       # The worker reads files by the path the API stored, so both mount them at /app/storage.
       - uploads:/app/storage:ro
-      # The trained weights are not in Git. Without them every check ends as "failed" with the reason.
+      # The trained weights. Without them every check ends as "failed" with the reason.
       - ./AI/ai-worker/weights:/app/weights:ro
     depends_on:
       redis:

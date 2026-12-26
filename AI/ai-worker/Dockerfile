@@ -12,7 +12,7 @@ COPY *.py *.json ./
 # The model that splits a mix into stems (320 MB). It is stored here so that the running worker downloads nothing.
 RUN python -c "import torchaudio; torchaudio.pipelines.HDEMUCS_HIGH_MUSDB.get_model()"
 
-# Trained weights are not in Git; docker-compose.yml mounts AI/ai-worker/weights here.
+# docker-compose.yml mounts AI/ai-worker/weights here.
 VOLUME /app/weights
 
 # Show log lines at once instead of keeping them in a buffer.

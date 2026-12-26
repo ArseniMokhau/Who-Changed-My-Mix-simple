@@ -18,10 +18,10 @@ BLOCKCHAIN/deployments/
 .env
 .env.*
 
-# Trained weights, audio and uploads are never committed
-AI/ai-worker/weights/
+# Audio, uploads and other weights are never committed
 API/main-api/storage/
 *.pt
+!AI/ai-worker/weights/mixauditor-v3.pt
 *.wav
 *.mp3
 *.flac

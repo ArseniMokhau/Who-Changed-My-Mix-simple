@@ -10,16 +10,15 @@ Projekt powstał w ramach Zespołowego Projektu Badawczego na Politechnice Gdań
 
 ## Uruchomienie
 
-Potrzebny jest [Docker Desktop](https://www.docker.com/products/docker-desktop/) i wytrenowane wagi modelu.
+Potrzebny jest [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
-1. Pobierz wagi, [mixauditor-v3.pt](https://github.com/ArseniMokhau/Who-Changed-My-Mix/releases/download/v1.0-submission/mixauditor-v3.pt), i umieść je w `AI/ai-worker/weights/mixauditor-v3.pt`. Utwórz folder `weights`, jeśli go nie ma. Pliku nie ma w Git; należy do [wydania](https://github.com/ArseniMokhau/Who-Changed-My-Mix/releases/tag/v1.0-submission) pełnej wersji. Bez wag brakuje tylko wyniku AI w części *Verify a file*.
-2. Uruchom w tym folderze:
+1. Uruchom w tym folderze:
 
    ```bash
    docker compose up -d --build
    ```
 
-3. Otwórz http://localhost:3001.
+2. Otwórz http://localhost:3001.
 
 Pierwsze budowanie trwa kilka minut. `docker compose logs -f api ai-worker` pokazuje, co się dzieje, a `docker compose down` zatrzymuje wszystko.
 
@@ -112,7 +111,7 @@ Testy frontendu uruchamiaj z PowerShella lub cmd. W Git Bash mogą się nie uda�
 
 ## Dane
 
-Model trenowano na zbiorze [MUSDB18](https://sigsep.github.io/datasets/musdb.html) (Z. Rafii, A. Liutkus, F.-R. Stöter, S. I. Mimilakis, R. Bittner, 2017, [doi:10.5281/zenodo.1117372](https://doi.org/10.5281/zenodo.1117372)), wyłącznie w celach edukacyjnych. W repozytorium nie ma utworów ani wag. Wytrenowane wagi udostępniamy na licencji [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), wyłącznie do użytku edukacyjnego i niekomercyjnego.
+Model trenowano na zbiorze [MUSDB18](https://sigsep.github.io/datasets/musdb.html) (Z. Rafii, A. Liutkus, F.-R. Stöter, S. I. Mimilakis, R. Bittner, 2017, [doi:10.5281/zenodo.1117372](https://doi.org/10.5281/zenodo.1117372)), wyłącznie w celach edukacyjnych. W repozytorium nie ma utworów. Wytrenowane wagi są w [AI/ai-worker/weights](AI/ai-worker/weights/README.md) i udostępniamy je na licencji [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), wyłącznie do użytku edukacyjnego i niekomercyjnego.
 
 ## Zespół
 
