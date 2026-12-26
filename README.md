@@ -108,7 +108,7 @@ Testy frontendu uruchamiaj z PowerShella lub cmd. W Git Bash mogą się nie uda�
 - **Program może się mylić.** Na 25 utworach zachowanych na ostatni test podał dokładną listę zmian dla 81% par z jedną zmianą. Gdy kilka rzeczy zmieniono naraz, nazwał tylko około 64% z nich. Te wersje zrobił komputer, a nie studio.
 - **„Verify a file” nie wykrywa wielu zmian.** W ostatnim teście na 100 nowych utworach znalazł od 18% do 76% zmian, zależnie od narzędzia, którym je zrobiono. „No signs found” nie dowodzi, że plik jest oryginałem.
 - **Podpis dowodzi konta, a nie osoby.** Nazwa autora to tylko tekst.
-- **Łańcuch jest lokalny i testowy.** Istnieje tylko w pamięci i po restarcie zapomina wszystko. Jego klucze są publiczne, więc nie używaj tych ustawień do niczego prawdziwego.
+- **Łańcuch jest lokalny i testowy.** Istnieje tylko w pamięci i po restarcie zapomina wszystko. To samo dzieje się po ponownym `docker compose up` lub `docker compose start`: do łańcucha trafia nowy, pusty kontrakt, a starsze wersje mają stan `CHAIN_MISMATCH`. Klucze łańcucha są publiczne, więc nie używaj tych ustawień do niczego prawdziwego.
 
 ## Dane
 

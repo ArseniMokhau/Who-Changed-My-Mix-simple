@@ -108,7 +108,7 @@ Run the frontend tests from PowerShell or cmd. In Git Bash they can fail because
 - **The program can be wrong.** On 25 songs kept for the last test it gave the exact list of changes for 81% of the pairs with one change. When several things were changed at once, it named only about 64% of them. These versions were made by a computer, not in a studio.
 - **"Verify a file" misses many edits.** In the last test on 100 new songs it found between 18% and 76% of them, depending on the tool that made the edit. "No signs found" does not prove that a file is original.
 - **A signature proves an account, not a person.** The author's name is only text.
-- **The chain is a local test chain.** It lives in memory and forgets everything when it restarts. Its keys are public, so never use this setup for anything real.
+- **The chain is a local test chain.** It lives in memory and forgets everything when it restarts. The same happens when you run `docker compose up` or `docker compose start` again: a new, empty contract is put on the chain, and older versions show `CHAIN_MISMATCH`. The keys of the chain are public, so never use this setup for anything real.
 
 ## Data
 
