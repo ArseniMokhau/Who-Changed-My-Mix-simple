@@ -12,7 +12,7 @@ Developed as a Team Research Project at the Gdańsk University of Technology. It
 
 You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and the trained weights.
 
-1. Put the weights at `AI/ai-worker/weights/mixauditor-v3.pt`. They are not in Git: get the file from the team, or train it with the full version. Without them only the AI result under *Verify a file* is missing.
+1. Download the weights, [mixauditor-v3.pt](https://github.com/ArseniMokhau/Who-Changed-My-Mix/releases/download/v1.0-submission/mixauditor-v3.pt), and put them at `AI/ai-worker/weights/mixauditor-v3.pt`. Create the `weights` folder if it is missing. The file is not in Git; it belongs to the [release](https://github.com/ArseniMokhau/Who-Changed-My-Mix/releases/tag/v1.0-submission) of the full version. Without them only the AI result under *Verify a file* is missing.
 2. Run in this folder:
 
    ```bash
@@ -112,7 +112,7 @@ Run the frontend tests from PowerShell or cmd. In Git Bash they can fail because
 
 ## Data
 
-The model was trained on [MUSDB18](https://sigsep.github.io/datasets/musdb.html) (Z. Rafii, A. Liutkus, F.-R. Stöter, S. I. Mimilakis, R. Bittner, 2017, [doi:10.5281/zenodo.1117372](https://doi.org/10.5281/zenodo.1117372)), for educational use only. There are no songs and no weights in this repository.
+The model was trained on [MUSDB18](https://sigsep.github.io/datasets/musdb.html) (Z. Rafii, A. Liutkus, F.-R. Stöter, S. I. Mimilakis, R. Bittner, 2017, [doi:10.5281/zenodo.1117372](https://doi.org/10.5281/zenodo.1117372)), for educational use only. There are no songs and no weights in this repository. The trained weights are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), for educational, non-commercial use only.
 
 ## Team
 
