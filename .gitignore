@@ -1,0 +1,27 @@
+# Installed packages
+node_modules/
+.venv/
+
+# Built or generated files
+dist/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+BLOCKCHAIN/artifacts/
+BLOCKCHAIN/cache/
+BLOCKCHAIN/deployments/
+
+# Secrets
+.env
+.env.*
+
+# Trained weights, audio and uploads are never committed
+AI/ai-worker/weights/
+API/main-api/storage/
+*.pt
+*.wav
+*.mp3
+*.flac
