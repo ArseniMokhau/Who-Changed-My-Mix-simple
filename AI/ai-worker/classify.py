@@ -5,10 +5,13 @@ regression). The weights were learned from songs with known changes and can be r
 
 - `one_step` and `several_steps`: two sets of rules, because the clues look different when much was changed at once,
 - `is_several`: one rule that decides which of the two sets fits,
-- `anything_changed`: one rule that says whether anything was changed at all, also something without a name."""
+- `anything_changed`: one rule that says whether anything was changed at all, also something without a name.
+
+The rules stay silent about small changes. Tempo, pitch and cuts are measured so exactly that a value above a fixed
+limit is reported too, marked as measured."""
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -22,6 +25,8 @@ SONG_TYPES = {"cut": "edit", "part_replaced": "edit", "tempo": "edit", "pitch": 
               "gain": "master", "eq": "master", "compression": "master", "reverb": "master"}
 STEM_TYPES = ["stem_added", "stem_removed", "stem_gain", "stem_eq", "stem_reverb"]  # their scope is always "mix"
 SURE = 0.5
+# %, semitones and seconds. Copies without the change measured less in every pair of the songs used to choose the limits.
+MEASURED_LIMITS = {"tempo": 0.3, "pitch": 0.15, "cut": 0.3}
 OPPOSITE = {"stem_added": "stem_removed", "stem_removed": "stem_added"}
 
 
@@ -31,10 +36,11 @@ class Found:
 
     type: str
     scope: str  # edit, mix or master
-    confidence: float  # 0 to 1
+    confidence: float  # 0 to 1, of the learned rule, so it is low when `measured` is true
     stem: str | None = None
     amount: float | None = None  # tempo ratio, semitones, dB, or seconds for cuts and replaced parts
     detail: str | None = None
+    measured: bool = False  # no rule named it, but its value lies above the limit
 
 
 def probability(rule: dict, clues: Clues) -> float:
@@ -95,7 +101,8 @@ def without_contradictions(found: list[Found]) -> list[Found]:
 
 
 def classify(comparison: Comparison, mix: Change, stems: dict[str, StemChange]) -> tuple[list[Found], float]:
-    """All changes with a confidence above one half, the surest first, and how sure it is that anything was changed."""
+    """All changes with a confidence above one half, the surest first, then those that were only measured, and how sure
+    it is that anything was changed."""
     song = song_clues(comparison, mix, stems)
     each_stem = {name: stem_clues(name, comparison, mix, stems) for name in stems}
     total = total_clues(song, each_stem)
@@ -113,4 +120,11 @@ def classify(comparison: Comparison, mix: Change, stems: dict[str, StemChange]) 
             if confidence > SURE:
                 found.append(stem_change(kind, name, confidence, mix, stems))
     found.sort(key=lambda change: -change.confidence)
-    return without_contradictions(found), probability(RULES["anything_changed"], total)
+    found = without_contradictions(found)
+
+    named = {change.type for change in found}
+    for kind, limit in MEASURED_LIMITS.items():
+        if kind not in named and song[kind] >= limit:
+            small = song_change(kind, probability(rules[kind], song), comparison, mix, stems)
+            found.append(replace(small, measured=True))
+    return found, probability(RULES["anything_changed"], total)

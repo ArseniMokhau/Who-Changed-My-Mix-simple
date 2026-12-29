@@ -11,9 +11,9 @@ from facts import facts_of
 
 
 def change(kind: str, amount: float | None = None, stem: str | None = None, confidence: float = 0.99,
-           detail: str | None = None) -> dict:
+           detail: str | None = None, measured: bool = False) -> dict:
     return {"type": kind, "scope": SONG_TYPES.get(kind, "mix"), "confidence": confidence, "stem": stem, "amount": amount,
-            "detail": detail}
+            "detail": detail, "measured": measured}
 
 
 def report_with(*changes: dict, cuts: tuple = (), different: tuple = (), after: float = -20.0, unnamed: bool = False) -> dict:
@@ -143,3 +143,10 @@ def test_without_changes_there_is_no_question() -> None:
     assert question_for(report_with()) is None
     assert fixed_text(report_with())["text"] == NOTHING
     assert fixed_text(report_with(unnamed=True))["text"] == UNNAMED
+
+
+def test_a_small_measured_change_is_said_without_probably() -> None:
+    """Its confidence is that of the rule that did not name it."""
+    slower = report_with(change("tempo", 0.995, confidence=0.03, measured=True))
+
+    assert fixed_text(slower)["text"] == "The tempo was made 0.5 % slower."

@@ -45,6 +45,11 @@ def direction_of(value: float) -> int:
     return (value > 0) - (value < 0)
 
 
+def confidence_of(change: dict) -> float:
+    """A measured change gets no "Probably": its confidence is that of the rule that did not name it."""
+    return 1.0 if change["measured"] else change["confidence"]
+
+
 def cut_facts(change: dict, id: str, report: dict) -> list[Fact]:
     """One fact for every place where something was cut out or added."""
     facts = []
@@ -53,7 +58,7 @@ def cut_facts(change: dict, id: str, report: dict) -> list[Fact]:
         at = Number(round(cut["at"], 1), "s")
         verb = "cut out" if cut["missing"] > 0 else "added"
         facts.append(Fact(f"{id}.{i + 1}", f"regions.cuts[{i}]", "cut", f"{length} were {verb} at {at}.",
-                          change["confidence"], numbers=(length, at), direction=-direction_of(cut["missing"])))
+                          confidence_of(change), numbers=(length, at), direction=-direction_of(cut["missing"])))
     return facts
 
 
@@ -63,7 +68,7 @@ def replaced_facts(change: dict, id: str, report: dict) -> list[Fact]:
     for i, part in enumerate(report["regions"]["different"]):
         start, end = Number(round(part["start"], 1), "s"), Number(round(part["end"], 1), "s")
         sentence = f"The part from {start} to {end} was replaced with something else."
-        facts.append(Fact(f"{id}.{i + 1}", f"regions.different[{i}]", "part_replaced", sentence, change["confidence"],
+        facts.append(Fact(f"{id}.{i + 1}", f"regions.different[{i}]", "part_replaced", sentence, confidence_of(change),
                           numbers=(start, end)))
     return facts
 
@@ -114,7 +119,7 @@ def change_fact(change: dict, id: str, source: str) -> Fact:
     else:
         direction = {"reverb": 1, "stem_reverb": 1, "compression": -1}.get(kind, 0)
     sentence = fixed_sentence(kind, stem, numbers, direction)
-    return Fact(id, source, kind, sentence, change["confidence"], stem, numbers, direction)
+    return Fact(id, source, kind, sentence, confidence_of(change), stem, numbers, direction)
 
 
 def facts_of(report: dict) -> list[Fact]:

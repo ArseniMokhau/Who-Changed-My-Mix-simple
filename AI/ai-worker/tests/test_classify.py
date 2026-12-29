@@ -8,7 +8,7 @@ import pytest
 import classify as module
 from classify import RULES, SONG_TYPES, STEM_TYPES, Found, classify, probability
 from clues import StemChange
-from compare import Comparison
+from compare import Comparison, Cut
 from measures import SEMITONES, Change
 
 STILL = Comparison(tempo_ratio=1.0, pitch_semitones=0.0, different=[], cuts=[], similarity=1.0)
@@ -83,3 +83,30 @@ def test_a_rule_turns_clues_into_a_probability() -> None:
 
     assert probability(rule, {"gain": 2.0, "not_used": 9.0}) == pytest.approx(0.5)
     assert probability(rule, {"gain": 1e9}) == pytest.approx(1.0)
+
+
+@pytest.mark.parametrize(("measured", "kind", "amount"), [
+    ({"tempo_ratio": 1.005}, "tempo", 1.005), ({"tempo_ratio": 0.99}, "tempo", 0.99),
+    ({"pitch_semitones": -0.25}, "pitch", -0.25), ({"cuts": [Cut(at=12.0, missing=0.5)]}, "cut", 0.5)])
+def test_a_small_change_that_no_rule_names_is_reported_as_measured(measured: dict, kind: str, amount: float) -> None:
+    (found,) = names_in(replace(STILL, **measured), NOTHING, stems())
+
+    assert (found.type, found.scope, found.amount, found.measured) == (kind, "edit", amount, True)
+
+
+def test_what_harmless_copies_measure_stays_unnamed() -> None:
+    """Up to 0.27 % and 0.1 semitones were measured on songs without a change of tempo or pitch."""
+    assert names_in(replace(STILL, tempo_ratio=1.0027, pitch_semitones=0.1), NOTHING, stems()) == []
+
+
+def test_a_change_that_a_rule_names_is_not_named_twice() -> None:
+    found = names_in(replace(STILL, tempo_ratio=1.1), NOTHING, stems())
+
+    assert [(f.type, f.measured) for f in found] == [("tempo", False)]
+
+
+def test_a_small_volume_change_is_not_named_directly() -> None:
+    """MP3 alone already measures about -0.5 dB."""
+    quieter = replace(NOTHING, level_db=-0.5, gain_db=-0.5)
+
+    assert names_in(STILL, quieter, stems(**dict.fromkeys(NAMES, quieter))) == []

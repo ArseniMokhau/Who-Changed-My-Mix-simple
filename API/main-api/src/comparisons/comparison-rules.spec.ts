@@ -97,6 +97,7 @@ describe('parseWorkerResult', () => {
     stem: null,
     amount: 3,
     detail: null,
+    measured: false,
   };
   const report = {
     changes: [change],
@@ -122,7 +123,9 @@ describe('parseWorkerResult', () => {
       ...body,
       report: {
         ...report,
-        changes: [{ ...change, confidence: 2, scope: 'magic' }],
+        changes: [
+          { ...change, confidence: 2, scope: 'magic', measured: undefined },
+        ],
         metrics: 1,
         changed: undefined,
       },
@@ -130,7 +133,7 @@ describe('parseWorkerResult', () => {
       question: {},
     };
 
-    expect(problemsOf(() => parseWorkerResult(wrong))).toHaveLength(7);
+    expect(problemsOf(() => parseWorkerResult(wrong))).toHaveLength(8);
     expect(problemsOf(() => parseWorkerResult([]))).toHaveLength(1);
   });
 
