@@ -22,6 +22,8 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
 The first build takes several minutes. `docker compose logs -f api ai-worker` shows what is happening, and `docker compose down` stops everything.
 
+Next time `docker compose up -d` is enough. Use `--build` only after a change to the code: it also replaces the chain container, and the chain starts empty.
+
 Two things are optional:
 
 - **[Ollama](https://ollama.com)** words the comparisons. Install it, run `ollama pull qwen3.5:4b` once and leave it running. Without it you get fixed sentences.
@@ -41,7 +43,7 @@ Two things are optional:
 ```
 
 - **Register a version.** The API stores the file. The author signs its hash with a wallet, and the API sends the signature to the contract, which checks it.
-- **Check a file.** The API looks its hash up on the chain and says which version it is, who signed it and where it stands in the history.
+- **Check a file.** The API looks its hash up on the chain and says which version it is, who signed it and where it stands in the history. It also says whether the stored files and the texts in the database are still what the author signed.
 - **Compare two versions.** The worker lines the sounds up, separates the instruments, measures each one and names the changes. A language model may word the result, but the worker checks every sentence against the measurements.
 - **Verify a file.** The API looks the file up among the registered originals, and a neural network listens for changed speed or pitch.
 
@@ -57,6 +59,7 @@ Two things are optional:
 | `comparisons/` | Comparisons, and the question to the language model |
 | `songs/` | Registered originals |
 | `audio/` | "Verify a file" |
+| `worker/` | Whether the AI worker is running |
 | `blockchain/` | Everything that talks to the chain |
 | `storage/` | Everything that talks to the file storage |
 
@@ -65,6 +68,7 @@ Two things are optional:
 | File | What it does |
 |---|---|
 | `main.py` | Waits for jobs and sends the answers to the API |
+| `heartbeat.py` | Tells every few seconds that the worker is running |
 | `comparison_job.py` | One comparison from start to end |
 | `alignment.py`, `compare.py` | Line two sounds up; find cuts, tempo and pitch |
 | `stems.py` | Separates drums, bass, vocals and the rest |
@@ -107,7 +111,7 @@ Run the frontend tests from PowerShell or cmd. In Git Bash they can fail because
 - **The program can be wrong.** On 25 songs kept for the last test it gave the exact list of changes for 81% of the pairs with one change. When several things were changed at once, it named only about 64% of them. These versions were made by a computer, not in a studio.
 - **"Verify a file" misses many edits.** In the last test on 100 new songs it found between 18% and 76% of them, depending on the tool that made the edit. "No signs found" does not prove that a file is original.
 - **A signature proves an account, not a person.** The author's name is only text.
-- **The chain is a local test chain.** It lives in memory and forgets everything when it restarts. The same happens when you run `docker compose up` or `docker compose start` again: a new, empty contract is put on the chain, and older versions show `CHAIN_MISMATCH`. The keys of the chain are public, so never use this setup for anything real.
+- **The chain is a local test chain.** It lives in memory and forgets everything when it restarts, for example with the computer. Older versions then show `CHAIN_MISMATCH`. To start again with an empty system, run `docker compose down -v` and `docker compose up -d`. This deletes all registered songs and versions. The keys of the chain are public, so never use this setup for anything real.
 
 ## Data
 

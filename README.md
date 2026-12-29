@@ -22,6 +22,8 @@ Potrzebny jest [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 
 Pierwsze budowanie trwa kilka minut. `docker compose logs -f api ai-worker` pokazuje, co się dzieje, a `docker compose down` zatrzymuje wszystko.
 
+Następnym razem wystarczy `docker compose up -d`. `--build` jest potrzebne tylko po zmianie kodu: podmienia też kontener łańcucha i łańcuch zaczyna od zera.
+
 Dwie rzeczy są opcjonalne:
 
 - **[Ollama](https://ollama.com)** układa tekst porównań. Zainstaluj ją, uruchom raz `ollama pull qwen3.5:4b` i zostaw włączoną. Bez niej dostaniesz stałe zdania.
@@ -41,7 +43,7 @@ Dwie rzeczy są opcjonalne:
 ```
 
 - **Rejestracja wersji.** API zapisuje plik. Autor podpisuje jego skrót portfelem, a API wysyła podpis do kontraktu, który go sprawdza.
-- **Sprawdzenie pliku.** API szuka skrótu pliku w łańcuchu i mówi, która to wersja, kto ją podpisał i gdzie jest w historii.
+- **Sprawdzenie pliku.** API szuka skrótu pliku w łańcuchu i mówi, która to wersja, kto ją podpisał i gdzie jest w historii. Mówi też, czy zapisane pliki i teksty w bazie danych są nadal takie, jakie podpisał autor.
 - **Porównanie dwóch wersji.** Worker dopasowuje dźwięki do siebie, rozdziela instrumenty, mierzy każdy z nich i nazywa zmiany. Tekst może ułożyć model językowy, ale worker porównuje każde zdanie z pomiarami.
 - **Weryfikacja pliku.** API szuka pliku wśród zarejestrowanych oryginałów, a sieć neuronowa słucha, czy zmieniono prędkość lub wysokość dźwięku.
 
@@ -57,6 +59,7 @@ Dwie rzeczy są opcjonalne:
 | `comparisons/` | Porównania i pytanie do modelu językowego |
 | `songs/` | Zarejestrowane oryginały |
 | `audio/` | „Verify a file” |
+| `worker/` | Czy worker AI działa |
 | `blockchain/` | Wszystko, co łączy się z łańcuchem |
 | `storage/` | Wszystko, co łączy się z magazynem plików |
 
@@ -65,6 +68,7 @@ Dwie rzeczy są opcjonalne:
 | Plik | Co robi |
 |---|---|
 | `main.py` | Czeka na zadania i wysyła odpowiedzi do API |
+| `heartbeat.py` | Co kilka sekund daje znać, że worker działa |
 | `comparison_job.py` | Jedno porównanie od początku do końca |
 | `alignment.py`, `compare.py` | Dopasowują dwa dźwięki; znajdują cięcia, tempo i wysokość |
 | `stems.py` | Rozdziela perkusję, bas, wokal i resztę |
@@ -107,7 +111,7 @@ Testy frontendu uruchamiaj z PowerShella lub cmd. W Git Bash mogą się nie uda�
 - **Program może się mylić.** Na 25 utworach zachowanych na ostatni test podał dokładną listę zmian dla 81% par z jedną zmianą. Gdy kilka rzeczy zmieniono naraz, nazwał tylko około 64% z nich. Te wersje zrobił komputer, a nie studio.
 - **„Verify a file” nie wykrywa wielu zmian.** W ostatnim teście na 100 nowych utworach znalazł od 18% do 76% zmian, zależnie od narzędzia, którym je zrobiono. „No signs found” nie dowodzi, że plik jest oryginałem.
 - **Podpis dowodzi konta, a nie osoby.** Nazwa autora to tylko tekst.
-- **Łańcuch jest lokalny i testowy.** Istnieje tylko w pamięci i po restarcie zapomina wszystko. To samo dzieje się po ponownym `docker compose up` lub `docker compose start`: do łańcucha trafia nowy, pusty kontrakt, a starsze wersje mają stan `CHAIN_MISMATCH`. Klucze łańcucha są publiczne, więc nie używaj tych ustawień do niczego prawdziwego.
+- **Łańcuch jest lokalny i testowy.** Istnieje tylko w pamięci i po restarcie, na przykład komputera, zapomina wszystko. Starsze wersje mają wtedy stan `CHAIN_MISMATCH`. Aby zacząć od pustego systemu, uruchom `docker compose down -v` i `docker compose up -d`. To usuwa wszystkie zarejestrowane utwory i wersje. Klucze łańcucha są publiczne, więc nie używaj tych ustawień do niczego prawdziwego.
 
 ## Dane
 
