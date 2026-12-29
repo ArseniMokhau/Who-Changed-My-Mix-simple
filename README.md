@@ -108,7 +108,8 @@ Testy frontendu uruchamiaj z PowerShella lub cmd. W Git Bash mogą się nie uda�
 
 ## Czego program nie potrafi
 
-- **Program może się mylić.** Na 25 utworach zachowanych na ostatni test podał dokładną listę zmian dla 81% par z jedną zmianą. Gdy kilka rzeczy zmieniono naraz, nazwał tylko około 64% z nich. Te wersje zrobił komputer, a nie studio.
+- **Program może się mylić.** Na 25 utworach zachowanych na ostatni test podał dokładną listę zmian dla 81% par z jedną zmianą. Gdy kilka rzeczy zmieniono naraz, nazwał tylko około 64% z nich. Te wersje zrobił komputer, a nie studio. Cięcie 0,1 s często nazywa zmianą tempa.
+- **Kopia, którą tylko zapisano ponownie, może wyglądać na zmienioną.** Na 100 innych utworach porównanie oznaczyło 20% takich kopii, głównie MP3 i Opus.
 - **„Verify a file” nie wykrywa wielu zmian.** W ostatnim teście na 100 nowych utworach znalazł od 18% do 76% zmian, zależnie od narzędzia, którym je zrobiono. „No signs found” nie dowodzi, że plik jest oryginałem.
 - **Podpis dowodzi konta, a nie osoby.** Nazwa autora to tylko tekst.
 - **Łańcuch jest lokalny i testowy.** Istnieje tylko w pamięci i po restarcie, na przykład komputera, zapomina wszystko. Starsze wersje mają wtedy stan `CHAIN_MISMATCH`. Aby zacząć od pustego systemu, uruchom `docker compose down -v` i `docker compose up -d`. To usuwa wszystkie zarejestrowane utwory i wersje. Klucze łańcucha są publiczne, więc nie używaj tych ustawień do niczego prawdziwego.
