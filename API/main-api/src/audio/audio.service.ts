@@ -15,6 +15,8 @@ import type {
   VerificationResponse,
 } from './verification.dto';
 
+export const AUDIO_QUEUE = 'audio-analysis';
+
 @Injectable()
 export class AudioService {
   private readonly logger = new Logger(AudioService.name);
@@ -24,7 +26,7 @@ export class AudioService {
   constructor(
     @InjectRepository(AudioMetadata)
     private readonly audioRepository: Repository<AudioMetadata>,
-    @InjectQueue('audio-analysis')
+    @InjectQueue(AUDIO_QUEUE)
     private readonly audioQueue: Queue,
     private readonly songsService: SongsService,
   ) {}

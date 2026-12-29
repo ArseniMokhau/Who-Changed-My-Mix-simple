@@ -11,6 +11,7 @@ import requests
 
 from comparison_job import run_comparison_job
 from detection_job import run_detection_job
+from heartbeat import start_heartbeat
 from settings import API_URL, REDIS_HOST, REDIS_PORT
 
 DETECTION_QUEUE = "bull:audio-analysis"
@@ -51,6 +52,7 @@ def wait_for_job(connection: redis.Redis) -> None:
 
 def main() -> None:
     connection = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, decode_responses=True)
+    start_heartbeat(connection)
     print("Waiting for jobs.")
     while True:
         try:
