@@ -8,9 +8,10 @@ The lists are regular expressions: `|` means "or", `\\w*` stands for any ending,
 
 import re
 
-from facts import Fact
+from facts import Fact, clock
 
 NUMBER = re.compile(r"(?<![\w.])([-+−]?)(\d+(?:[.,]\d+)?)\s*(dB|%|percent|LUFS|LU|kHz|Hz|semitones?|seconds?|secs?|s\b)?", re.IGNORECASE)
+CLOCK = re.compile(r"(?<![\w.:])\d+:\d\d(?:\.\d+)?")  # a place in the song, such as 1:12
 UNITS = {"db": "dB", "%": "%", "percent": "%", "lufs": "LUFS", "lu": "LU", "khz": "Hz", "hz": "Hz", "s": "s"}
 NUMBER_WORDS = r"two|three|four|five|six|seven|eight|nine|ten|half|twice|double[ds]?"
 MAX_ROUNDING = 0.1  # "3 dB" may stand for 3.3 dB, but "1 dB" not for 0.6 dB
@@ -63,6 +64,8 @@ OPINION = (r"improv\w*|better|worse|enhanc\w*|profession\w*|inten[dt]\w*|in orde
 DENIAL = r"no|not|never|nothing|none|without|unchanged|unaltered|same|neither|nor|remain\w*|\w+n't"
 # "Something was added to the vocals" does not mean "the vocals were added"
 PART_OF_STEM = r"something|effects?|elements?|sounds?|extra|more|addition\w*|(?:to|from) the (?:drums?|bass|vocals?|other)|had|parts?"
+# "cut out by 4.9 s" can mean the length of the cut or how much a part was shortened: two readers could not tell
+UNCLEAR_CUT = r"\bby\s+(?:about\s+|around\s+)?\d"
 OTHER_SOURCE = r"(?:different|other|another) (?:\w+ )?(?:part|section|element)\w* of|musical|from another"
 
 
@@ -104,10 +107,15 @@ def number_fits(number: re.Match[str], fact: Fact) -> bool:
     return False
 
 
+def is_place(said: str, fact: Fact) -> bool:
+    return fact.type == "cut" and len(fact.numbers) > 1 and said == clock(fact.numbers[1].value)
+
+
 def wrong_claims(text: str, fact: Fact) -> list[str]:
     """What the sentence says that the fact does not."""
     kind = simple_type(fact)
-    wrong = [number[0].strip() for number in NUMBER.finditer(text) if not number_fits(number, fact)]
+    wrong = [number[0].strip() for number in NUMBER.finditer(CLOCK.sub("", text)) if not number_fits(number, fact)]
+    wrong += [said for said in CLOCK.findall(text) if not is_place(said, fact)]
     wrong += find_words(NUMBER_WORDS, text)
     for words, allowed in TYPE_WORDS.items():
         if kind not in allowed:
@@ -126,6 +134,8 @@ def wrong_claims(text: str, fact: Fact) -> list[str]:
             found += [f"'{word}' is the wrong direction" for word in find_words(words, text)[:1]]
     if kind in ("stem_added", "stem_removed"):
         found += [f"'{word}' is not the stem itself" for word in find_words(PART_OF_STEM, text)]
+    if kind == "cut" and find_words("cut", text) and re.search(UNCLEAR_CUT, text, re.IGNORECASE):
+        found.append("does not say clearly that the seconds are the length of the cut")
     if kind == "part_replaced" and find_words(OTHER_SOURCE, text):
         found.append("says where the new part comes from")
     return found
@@ -148,7 +158,7 @@ def missing_parts(text: str, fact: Fact) -> list[str]:
         found.append(f"does not say the change ({fact.type})")
     if fact.stem and not find_words(STEMS[fact.stem], text):
         found.append(f"does not name the stem ({fact.stem})")
-    if fact.numbers and not any(number_fits(number, fact) for number in NUMBER.finditer(text)):
+    if fact.numbers and not CLOCK.search(text) and not any(number_fits(number, fact) for number in NUMBER.finditer(text)):
         found.append("does not say how much or where")
     says_direction = find_words(f"{UP}|{DOWN}", text) or re.search(r"(?<!\d)[-+−]\d", text)
     if kind in ("gain", "tempo", "pitch") and fact.direction and not says_direction:

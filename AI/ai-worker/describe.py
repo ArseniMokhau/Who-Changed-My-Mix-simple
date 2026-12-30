@@ -6,7 +6,7 @@ language model: check_text.py checks each one, and a sentence that fails is repl
 import json
 
 from check_text import problems
-from facts import Fact, facts_of
+from facts import Fact, clock, facts_of
 
 NOTHING = "No changes were found. This does not prove that the two files are the same."
 TOO_DIFFERENT = "The two files have too little in common to compare them. They may be different songs."
@@ -24,13 +24,15 @@ understood on its own.
 # Small models weigh the end of a prompt most, so the rules they forget are repeated there
 REMINDER = "Write one sentence for each fact. Name what was changed and how, and repeat its numbers in digits."
 
-WHAT = {"gain": "volume", "tempo": "tempo", "pitch": "pitch", "eq": "tone, with an equaliser", "reverb": "reverb was added",
-        "compression": "compressed"}
+# "The tone of the vocals", because from "tone" and "vocals" the model made "the tone on the vocals"
+CHANGED = {"gain": "the volume of {on}", "tempo": "the tempo of {on}", "pitch": "the pitch of {on}",
+           "eq": "the tone of {on}"}
+APPLIED = {"reverb": "reverb was added", "compression": "compressed"}
 # The words for up and down
 DIRECTIONS = {"gain": ("louder", "quieter"), "eq": ("boosted", "reduced"), "tempo": ("faster", "slower"),
               "pitch": ("higher", "lower")}
 # What the numbers of a fact mean. For all other types the only number is the amount
-NUMBER_NAMES = {"cut": ["length", "at"], "part_replaced": ["start", "end"], "loudness": ["from", "to"],
+NUMBER_NAMES = {"part_replaced": ["start", "end"], "loudness": ["from", "to"],
                 "eq": ["amount", "around"]}
 
 
@@ -50,11 +52,19 @@ def fact_for_model(fact: Fact) -> dict[str, str]:
     elif kind == "part_replaced":
         words = {"what": "a part of the song was replaced with something else"}
     elif kind == "cut":
-        words = {"what": f"a part was {'added' if up else 'cut out'}"}
+        verb = "added" if up else "cut out"
+        if not fact.numbers:
+            return {"what": f"a part was {verb}"}
+        length, at = fact.numbers
+        return {"what": f"a part of {length} was {verb}", "at": clock(at.value)}
+    elif kind in CHANGED:
+        words = {"what": CHANGED[kind].format(on=on)}
+        if kind == "eq":
+            words["with"] = "an equaliser"
     elif kind == "loudness":
         words = {"what": f"the loudness {'rose' if up else 'fell'}"}
     else:
-        words = {"what": WHAT[kind], "on": on}
+        words = {"what": APPLIED[kind], "on": on}
 
     for name, number in zip(NUMBER_NAMES.get(kind, ["amount"]), fact.numbers, strict=False):
         words[name] = str(number)

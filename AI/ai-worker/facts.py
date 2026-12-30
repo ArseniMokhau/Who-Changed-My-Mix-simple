@@ -41,6 +41,11 @@ class Fact:
         return f"Probably {sentence[0].lower()}{sentence[1:]}"
 
 
+def clock(seconds: float) -> str:
+    """A place in the song as the dashboard shows it: 72.4 s is 1:12."""
+    return f"{int(seconds) // 60}:{int(seconds) % 60:02d}"
+
+
 def direction_of(value: float) -> int:
     return (value > 0) - (value < 0)
 
@@ -57,7 +62,7 @@ def cut_facts(change: dict, id: str, report: dict) -> list[Fact]:
         length = Number(abs(round(cut["missing"], 1)), "s")
         at = Number(round(cut["at"], 1), "s")
         verb = "cut out" if cut["missing"] > 0 else "added"
-        facts.append(Fact(f"{id}.{i + 1}", f"regions.cuts[{i}]", "cut", f"{length} were {verb} at {at}.",
+        facts.append(Fact(f"{id}.{i + 1}", f"regions.cuts[{i}]", "cut", f"A part of {length} was {verb} at {clock(at.value)}.",
                           confidence_of(change), numbers=(length, at), direction=-direction_of(cut["missing"])))
     return facts
 
