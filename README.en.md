@@ -109,7 +109,7 @@ Run the frontend tests from PowerShell or cmd. In Git Bash they can fail because
 ## What it cannot do
 
 - **The program can be wrong.** On 25 songs kept for the last test it gave the exact list of changes for 81% of the pairs with one change. When several things were changed at once, it named only about 64% of them. These versions were made by a computer, not in a studio. A cut of 0.1 s is often called a change of tempo.
-- **A copy that was only saved again can look changed.** On 100 other songs the comparison flagged 20% of such copies, mostly MP3 and Opus.
+- **A copy that was only saved again can look changed.** On 25 MUSDB18 songs the comparison flagged 2.5% of such copies (5 of 200), but on 100 RWC songs 19.7% of 700, mostly MP3 and Opus.
 - **"Verify a file" misses many edits.** In the last test on 100 new songs it found between 18% and 76% of them, depending on the tool that made the edit. "No signs found" does not prove that a file is original.
 - **A signature proves an account, not a person.** The author's name is only text.
 - **The chain is a local test chain.** It lives in memory and forgets everything when it restarts, for example with the computer. Older versions then show `CHAIN_MISMATCH`. To start again with an empty system, run `docker compose down -v` and `docker compose up -d`. This deletes all registered songs and versions. The keys of the chain are public, so never use this setup for anything real.
