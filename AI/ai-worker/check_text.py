@@ -7,8 +7,9 @@ The check only looks for words. It knows English only and is strict: when in dou
 The lists are regular expressions: `|` means "or", `\\w*` stands for any ending, and `(?:ed)?` may be missing."""
 
 import re
+from dataclasses import replace
 
-from facts import Fact, clock
+from facts import Fact, Number, clock
 
 NUMBER = re.compile(r"(?<![\w.])([-+−]?)(\d+(?:[.,]\d+)?)\s*(dB|%|percent|LUFS|LU|kHz|Hz|semitones?|seconds?|secs?|s\b)?", re.IGNORECASE)
 CLOCK = re.compile(r"(?<![\w.:])\d+:\d\d(?:\.\d+)?")  # a place in the song, such as 1:12
@@ -107,6 +108,12 @@ def number_fits(number: re.Match[str], fact: Fact) -> bool:
     return False
 
 
+def says_number(text: str, true: Number, fact: Fact) -> bool:
+    """Does the sentence have this one number of the fact?"""
+    only = replace(fact, numbers=(true,))
+    return any(number_fits(number, only) for number in NUMBER.finditer(CLOCK.sub("", text)))
+
+
 def is_place(said: str, fact: Fact) -> bool:
     return fact.type == "cut" and len(fact.numbers) > 1 and said == clock(fact.numbers[1].value)
 
@@ -158,7 +165,14 @@ def missing_parts(text: str, fact: Fact) -> list[str]:
         found.append(f"does not say the change ({fact.type})")
     if fact.stem and not find_words(STEMS[fact.stem], text):
         found.append(f"does not name the stem ({fact.stem})")
-    if fact.numbers and not CLOCK.search(text) and not any(number_fits(number, fact) for number in NUMBER.finditer(text)):
+    said = [true for true in fact.numbers if says_number(text, true, fact)]
+    if kind == "cut" and fact.numbers:
+        length, at = fact.numbers
+        if length not in said:
+            found.append("does not say how long the cut is")
+        if at not in said and not CLOCK.search(text):
+            found.append("does not say where the cut is")
+    elif fact.numbers and not said:
         found.append("does not say how much or where")
     says_direction = find_words(f"{UP}|{DOWN}", text) or re.search(r"(?<!\d)[-+−]\d", text)
     if kind in ("gain", "tempo", "pitch") and fact.direction and not says_direction:
